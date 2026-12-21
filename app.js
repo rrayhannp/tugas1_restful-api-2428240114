@@ -3,6 +3,7 @@ const cors = require("cors");
 const dotenv = require("dotenv");
 
 const logger = require("./middlewares/logger");
+const authRoutes = require("./routes/authRoutes");
 const eventRoutes = require("./routes/eventRoutes");
 
 const {
@@ -18,7 +19,11 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 // Middleware umum
-app.use(cors());
+app.use(
+  cors({
+    origin: process.env.CORS_ORIGIN || "http://localhost:5173",
+  })
+);
 app.use(logger);
 app.use(express.json());
 
@@ -30,17 +35,21 @@ app.get("/", (req, res) => {
     topikNama: "Manajemen Acara - Event",
     resource: "/events",
     endpoints: [
+      "POST /auth/register",
+      "POST /auth/login",
+      "GET /auth/me",
       "GET /events",
       "GET /events/:id",
       "GET /events?kota=Yogyakarta",
-      "POST /events",
-      "PUT /events/:id",
-      "DELETE /events/:id",
+      "POST /events (user, admin)",
+      "PUT /events/:id (user, admin)",
+      "DELETE /events/:id (admin)",
     ],
   });
 });
 
-// Route utama
+// Route autentikasi & resource utama
+app.use("/auth", authRoutes);
 app.use("/events", eventRoutes);
 
 // 404 untuk route yang tidak ditemukan

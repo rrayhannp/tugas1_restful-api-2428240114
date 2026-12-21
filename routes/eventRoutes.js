@@ -1,23 +1,24 @@
 const express = require("express");
-
 const router = express.Router();
 
 const eventController = require("../controllers/eventController");
-const cekApiKey = require("../middlewares/cekApiKey");
+const { verifyToken, hanyaRole } = require("../middlewares/authMiddleware");
 
-// GET /events
+// Publik
 router.get("/", eventController.getEvents);
 
-// GET /events/:id
+// Riwayat tiket milik pengguna yang sedang login
+router.get("/tiket/saya", verifyToken, eventController.getMyTickets);
+
+// Detail publik
 router.get("/:id", eventController.getEventById);
 
-// POST /events
-router.post("/", cekApiKey, eventController.createEvent);
+// Beli tiket: wajib login (user atau admin)
+router.post("/:id/beli", verifyToken, hanyaRole("user", "admin"), eventController.buyTicket);
 
-// PUT /events/:id
-router.put("/:id", cekApiKey, eventController.updateEvent);
-
-// DELETE /events/:id
-router.delete("/:id", cekApiKey, eventController.deleteEvent);
+// Tambah, Ubah, Hapus Event: khusus admin
+router.post("/", verifyToken, hanyaRole("admin"), eventController.createEvent);
+router.put("/:id", verifyToken, hanyaRole("admin"), eventController.updateEvent);
+router.delete("/:id", verifyToken, hanyaRole("admin"), eventController.deleteEvent);
 
 module.exports = router;
